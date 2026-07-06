@@ -15,7 +15,4 @@ def ejercicio(data: Consulta):
 
     resultado = obtener_ejercicio_json(data.consulta)
 
-    return {
-        "consulta": data.consulta,
-        "resultado": resultado
-    }
+    return resultado

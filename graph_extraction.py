@@ -232,26 +232,20 @@ def filtrar_por_dificultad(ejercicios, dificultad):
 
 def formatear_ejercicio(ej, incluir_solucion=False, score=None):
     """
-    Prepara el ejercicio para mostrarlo al usuario
-    de forma clara y legible.
+    Devuelve un diccionario con toda la información del ejercicio.
     """
-    salida = f"\n📘 {ej['id']} - {ej['primary_concept']}\n"
-    salida += f"\n📊 Dificultad: {ej['difficulty']}\n\n"
 
-    if score is not None:
-        salida += f"\n🔎 Relevancia: {score}\n"
-
-    salida += f"\n{ej['statement']}\n"
-
-    if ej["starter_code"]:
-        salida += "\n💻 Código inicial:\n"
-        salida += ej["starter_code"]
-
-    if incluir_solucion:
-        salida += "\n\n✅ Solución:\n"
-        salida += ej.get("solution", "No disponible")
-
-    return salida
+    return {
+        "id": ej["id"],
+        "concepto_principal": ej["primary_concept"],
+        "dominio": ej["domain"],
+        "dificultad": ej["difficulty"],
+        "relevancia": score,
+        "conceptos": ej["concepts"],
+        "enunciado": ej["statement"],
+        "codigo_inicial": ej["starter_code"],
+        "solucion": ej["solution"] if incluir_solucion else None
+    }
 
 
 # =========================================================
@@ -296,7 +290,11 @@ def obtener_ejercicio(input_usuario, dataset):
 
     ejercicio, score = resultados[0]
 
-    return formatear_ejercicio(ejercicio, quiere_solucion, score)
+    return formatear_ejercicio(
+        ejercicio,
+        quiere_solucion,
+        score
+    )
 
 
 # =========================================================
