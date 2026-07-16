@@ -1,8 +1,24 @@
-from graph_extraction import cargar_dataset, obtener_ejercicio
+from graph_extraction import (
+    cargar_dataset,
+    obtener_ejercicio
+)
 
-def obtener_ejercicio_json(texto):
+
+def obtener_ejercicio_json(
+        dominios,
+        conceptos,
+        dificultad,
+        solucion=False):
+
     dataset = cargar_dataset()
-    return obtener_ejercicio(texto, dataset)
+
+    return obtener_ejercicio(
+        dominios=dominios,
+        conceptos=conceptos,
+        dificultad=dificultad,
+        quiere_solucion=solucion,
+        dataset=dataset
+    )
 
 
 if __name__ == "__main__":
@@ -11,12 +27,22 @@ if __name__ == "__main__":
 
     while True:
 
-        consulta = input("\n¿Qué ejercicio quieres? (o 'salir'): ")
+        concepto = input("\nConcepto (o salir): ")
 
-        if consulta.lower() == "salir":
+        if concepto.lower() == "salir":
             break
 
-        resultado = obtener_ejercicio(consulta, dataset)
+        dificultad = input(
+            "Dificultad [Fácil/Media/Difícil/Muy difícil]: "
+        )
+
+        resultado = obtener_ejercicio(
+            dominios=[],
+            conceptos=[concepto],
+            dificultad=dificultad,
+            quiere_solucion=False,
+            dataset=dataset
+        )
 
         if isinstance(resultado, dict):
 
@@ -25,12 +51,25 @@ if __name__ == "__main__":
             print("==============================")
 
             print(f"ID: {resultado['id']}")
-            print(f"Concepto: {resultado['concepto_principal']}")
-            print(f"Dominio: {resultado['dominio']}")
-            print(f"Dificultad: {resultado['dificultad']}")
-            print(f"Relevancia: {resultado['relevancia']}")
+            print(
+                f"Concepto principal: "
+                f"{resultado['concepto_principal']}"
+            )
+            print(
+                f"Dominio: "
+                f"{resultado['dominio']}"
+            )
+            print(
+                f"Dificultad: "
+                f"{resultado['dificultad']}"
+            )
+            print(
+                f"Relevancia: "
+                f"{resultado['relevancia']}"
+            )
 
             print("\nConceptos relacionados:")
+
             for c in resultado["conceptos"]:
                 print(f" - {c}")
 
