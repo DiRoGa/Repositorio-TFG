@@ -2810,7 +2810,7 @@
     ],
     "statement": "Completa este subprograma recursivo para que encuentre el prefijo común a una lista de palabras. Ejemplo: el prefijo común de «juan», «juez» y «jugo» es «ju».",
     "starter_code": "def prefijo_comun(lista_palabras):\n    \"\"\" list -> str\n    OBJ: retorna el prefijo común de una lista de palabras\n    PRE: todas las palabras deben tener igual longitud\n    \"\"\"\n    if len(lista_palabras) <= 1:\n        return ''\n    else:\n        comun = True\n        new_lista = _____________________\n        letra = lista_palabras[0][0]\n        for palabra in ___________________:\n            new_lista.append(_____________)\n            if palabra[0] != letra:\n                comun = False\n        if comun:\n            return letra + ___________________\n        else:\n            return ________________________",
-    "solution": "La solución del documento construye una nueva lista con palabra[1:], comprueba que todas las palabras comparten la primera letra y, si es así, concatena esa letra con una llamada recursiva; en caso contrario retorna ''.",
+    "solution": "La solución del documento construye una nueva lista con palabra[1:],comprueba que todas las palabras comparten la primera letra y, si es así, concatena esa letra con una llamada recursiva; en caso contrario retorna ''.",
     "source": "Clase pre-PECT1.md"
   }
 }
