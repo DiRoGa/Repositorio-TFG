@@ -7,8 +7,7 @@ import json
 from grafo import (
     construir_grafo,
     casos_especiales,
-    combinaciones_naturales,
-    CONCEPTOS
+    combinaciones_naturales
 )
 
 
@@ -40,23 +39,24 @@ def expandir_concepto(concepto):
     Expande un concepto utilizando el grafo.
 
     Se añaden:
-    - Casos especiales
-    - Combinaciones naturales
-    - Prerrequisitos
+    - El propio concepto.
+    - Casos especiales.
+    - Combinaciones naturales.
+    - Prerrequisitos.
 
     Esto permite encontrar ejercicios relacionados
     aunque no coincidan exactamente con el concepto
     seleccionado por el usuario.
     """
 
-    relacionados = set([concepto])
+    relacionados = {concepto}
 
     # Casos especiales
     relacionados.update(
         casos_especiales(concepto)
     )
 
-    # Conceptos relacionados frecuentemente
+    # Combinaciones naturales
     relacionados.update(
         combinaciones_naturales(concepto)
     )
@@ -84,9 +84,13 @@ def buscar_ejercicios(
     """
     Busca ejercicios relevantes dentro del dataset.
 
-    Cada ejercicio recibe una puntuación
-    en función del número de conceptos
-    coincidentes con el conjunto expandido.
+    Cada ejercicio recibe una puntuación en función
+    del número de conceptos coincidentes con el
+    conjunto de conceptos relacionados obtenido
+    mediante el grafo.
+
+    La puntuación NO representa una probabilidad,
+    sino el número de conceptos coincidentes.
     """
 
     conceptos_relacionados = set()
@@ -102,8 +106,8 @@ def buscar_ejercicios(
 
         score = sum(
             1
-            for c in ej["concepts"]
-            if c in conceptos_relacionados
+            for concepto in ej["concepts"]
+            if concepto in conceptos_relacionados
         )
 
         if score > 0:
@@ -111,6 +115,8 @@ def buscar_ejercicios(
                 (ej, score)
             )
 
+    # Los ejercicios con mayor número de
+    # coincidencias aparecen primero.
     resultados.sort(
         key=lambda x: x[1],
         reverse=True
@@ -126,6 +132,13 @@ def buscar_ejercicios(
 def filtrar_por_dominio(
         ejercicios,
         dominios):
+    """
+    Filtra los ejercicios según los dominios
+    seleccionados por el usuario.
+
+    Si no se especifican dominios, no se aplica
+    ningún filtro.
+    """
 
     if not dominios:
         return ejercicios
@@ -144,6 +157,12 @@ def filtrar_por_dominio(
 def filtrar_por_dificultad(
         ejercicios,
         dificultad):
+    """
+    Filtra los ejercicios según su dificultad.
+
+    Si no se especifica una dificultad, no se aplica
+    ningún filtro.
+    """
 
     if not dificultad:
         return ejercicios
@@ -157,7 +176,37 @@ def filtrar_por_dificultad(
 
 
 # =========================================================
-# 7. FORMATEO DE SALIDA
+# 7. FILTRADO POR TIPO
+# =========================================================
+
+def filtrar_por_tipo(
+        ejercicios,
+        tipo=None):
+    """
+    Filtra los ejercicios según su tipo.
+
+    El campo 'type' permite diferenciar, por ejemplo,
+    los ejercicios normales de los ejercicios de examen.
+
+    Los ejercicios antiguos que no tengan el campo
+    'type' se consideran ejercicios normales.
+
+    Si no se especifica un tipo, no se aplica ningún filtro.
+    """
+
+    if not tipo:
+        return ejercicios
+
+    return [
+        (ej, score)
+        for ej, score in ejercicios
+        if ej.get("type", "normal").lower()
+        == tipo.lower()
+    ]
+
+
+# =========================================================
+# 8. FORMATEO DE SALIDA
 # =========================================================
 
 def formatear_ejercicio(
@@ -170,21 +219,33 @@ def formatear_ejercicio(
     """
 
     return {
-        "id": ej["id"],
+        "id":
+            ej["id"],
+
         "concepto_principal":
             ej["primary_concept"],
+
         "dominio":
             ej["domain"],
+
         "dificultad":
             ej["difficulty"],
+
+        "tipo":
+            ej.get("type", "normal"),
+
         "relevancia":
             score,
+
         "conceptos":
             ej["concepts"],
+
         "enunciado":
             ej["statement"],
+
         "codigo_inicial":
             ej["starter_code"],
+
         "solucion":
             ej["solution"]
             if incluir_solucion
@@ -193,7 +254,7 @@ def formatear_ejercicio(
 
 
 # =========================================================
-# 8. PIPELINE PRINCIPAL
+# 9. PIPELINE PRINCIPAL
 # =========================================================
 
 def obtener_ejercicio(
@@ -201,17 +262,27 @@ def obtener_ejercicio(
         conceptos,
         dificultad,
         quiere_solucion,
-        dataset):
+        dataset,
+        tipo=None):
     """
     Función principal del sistema.
 
     Flujo:
+
     1. Expansión semántica mediante el grafo.
     2. Búsqueda por relevancia.
     3. Filtrado por dominio.
     4. Filtrado por dificultad.
-    5. Selección del mejor ejercicio.
+    5. Filtrado opcional por tipo.
+    6. Selección del ejercicio más relevante.
+
+    El parámetro 'tipo' permite solicitar,
+    por ejemplo, únicamente ejercicios de examen.
     """
+
+    # -----------------------------------------------------
+    # Comprobación de conceptos
+    # -----------------------------------------------------
 
     if not conceptos:
         return {
@@ -219,38 +290,90 @@ def obtener_ejercicio(
                 "Debe seleccionarse al menos un concepto."
         }
 
+    # -----------------------------------------------------
+    # 1. Búsqueda semántica
+    # -----------------------------------------------------
+
     resultados = buscar_ejercicios(
         conceptos,
         dataset
     )
 
-    print("\n===== RESULTADOS TRAS BÚSQUEDA =====")
-    print(f"Total encontrados: {len(resultados)}")
+    if not resultados:
+        return {
+            "error": (
+                "No existen ejercicios relacionados "
+                "con los conceptos seleccionados."
+            )
+        }
 
-    for ej, score in resultados:
-        print(
-            ej["id"],
-            ej["primary_concept"],
-            score
-        )
+    # -----------------------------------------------------
+    # 2. Filtrado por dominio
+    # -----------------------------------------------------
 
-    resultados = filtrar_por_dominio(
+    resultados_dominio = filtrar_por_dominio(
         resultados,
         dominios
     )
 
-    resultados = filtrar_por_dificultad(
-        resultados,
+    if not resultados_dominio:
+        return {
+            "error": (
+                "Se encontraron ejercicios relacionados "
+                "con los conceptos seleccionados, pero "
+                "ninguno pertenece a los dominios elegidos."
+            )
+        }
+
+    # -----------------------------------------------------
+    # 3. Filtrado por dificultad
+    # -----------------------------------------------------
+
+    resultados_dificultad = filtrar_por_dificultad(
+        resultados_dominio,
         dificultad
     )
 
-    if not resultados:
+    if not resultados_dificultad:
         return {
-            "error":
-                "No existen ejercicios con esos criterios."
+            "error": (
+                f"No existen ejercicios de dificultad "
+                f"'{dificultad}' para los conceptos "
+                "seleccionados."
+            ),
+            "sugerencia": (
+                "Prueba con otra dificultad o amplía "
+                "los conceptos."
+            )
         }
 
-    ejercicio, score = resultados[0]
+    # -----------------------------------------------------
+    # 4. Filtrado por tipo
+    # -----------------------------------------------------
+
+    resultados_tipo = filtrar_por_tipo(
+        resultados_dificultad,
+        tipo
+    )
+
+    if not resultados_tipo:
+        return {
+            "error": (
+                f"No existen ejercicios de tipo "
+                f"'{tipo}' que cumplan los criterios "
+                "seleccionados."
+            ),
+            "sugerencia": (
+                "Prueba con otros conceptos, "
+                "dominios o criterios de búsqueda."
+            )
+        }
+
+    # -----------------------------------------------------
+    # 5. Selección del ejercicio
+    # -----------------------------------------------------
+
+    ejercicio, score = resultados_tipo[0]
 
     return formatear_ejercicio(
         ejercicio,
@@ -260,7 +383,7 @@ def obtener_ejercicio(
 
 
 # =========================================================
-# 9. MAIN PARA PRUEBAS LOCALES
+# 10. MAIN PARA PRUEBAS LOCALES
 # =========================================================
 
 if __name__ == "__main__":
