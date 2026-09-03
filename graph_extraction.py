@@ -390,7 +390,7 @@ if __name__ == "__main__":
 
     dataset = cargar_dataset()
 
-    resultado = obtener_ejercicio(
+    resultado = obtener_ejercicio (
         dominios=[
             "Recursividad y algoritmos"
         ],
