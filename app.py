@@ -18,8 +18,8 @@ st.title("📘 Asistente Inteligente de Ejercicios")
 
 st.write(
     """
-    Selecciona uno o varios dominios y conceptos para encontrar
-    ejercicios adaptados al nivel deseado.
+    Selecciona uno o varios temas y conceptos para encontrar
+    ejercicios adaptados a tus necesidades.
     """
 )
 
@@ -38,14 +38,18 @@ if "variante" not in st.session_state:
 
 
 # =========================================================
-# SELECCIÓN DE DOMINIOS
+# SELECCIÓN DE TEMAS
 # =========================================================
 
-st.header("1️⃣ Selecciona los dominios")
+st.header("1️⃣ Selecciona los temas")
 
 dominios_seleccionados = st.multiselect(
-    "Dominios disponibles",
-    list(CONCEPTOS.keys())
+    "Temas disponibles",
+    list(CONCEPTOS.keys()),
+    help=(
+        "Un tema corresponde a un area de programación, "
+        "que ha sido impartido en clase."
+    )
 )
 
 
@@ -70,26 +74,44 @@ st.header("2️⃣ Selecciona los conceptos")
 
 conceptos_seleccionados = st.multiselect(
     "Conceptos disponibles",
-    conceptos_disponibles
+    conceptos_disponibles,
+    help=(
+        "Los conceptos son ideas concretas que trabaja un "
+        "ejercicio dentro de los temas seleccionados."
+    )
 )
 
 
 # =========================================================
-# DIFICULTAD
+# TIPO DE EJERCICIO
 # =========================================================
 
-st.header("3️⃣ Selecciona la dificultad")
+st.header("3️⃣ Tipo de ejercicio")
 
-dificultad = st.radio(
-    "Nivel de dificultad",
+tipo_seleccionado = st.radio(
+    "¿Qué tipo de ejercicio quieres realizar?",
     [
-        "Fácil",
-        "Media",
-        "Difícil",
-        "Muy difícil"
+        "Práctica",
+        "Examen",
+        "Todos"
     ],
-    horizontal=True
+    horizontal=True,
+    help=(
+        "'Práctica' corresponde a ejercicios habituales impartidos en el aula; 'Examen' "
+        "corresponde a ejercicios obtenidos de pruebas prácticas/teóricas anteriores."
+    )
 )
+
+# Convertimos la opción de la interfaz al valor
+# utilizado internamente por el sistema.
+if tipo_seleccionado == "Práctica":
+    tipo = "normal"
+
+elif tipo_seleccionado == "Examen":
+    tipo = "examen"
+
+else:
+    tipo = None
 
 
 # =========================================================
@@ -99,7 +121,11 @@ dificultad = st.radio(
 st.header("4️⃣ Opciones")
 
 mostrar_solucion = st.checkbox(
-    "Mostrar solución si está disponible"
+    "Mostrar solución si está disponible",
+    help=(
+        "Incluye la solución del ejercicio si se "
+        "dispone de ella."
+    )
 )
 
 
@@ -137,11 +163,11 @@ if st.button(
         "conceptos":
             conceptos_seleccionados,
 
-        "dificultad":
-            dificultad,
-
         "solucion":
-            mostrar_solucion
+            mostrar_solucion,
+
+        "tipo":
+            tipo
     }
 
 
@@ -181,6 +207,12 @@ if st.button(
             st.error(
                 resultado["error"]
             )
+
+            if "sugerencia" in resultado:
+
+                st.info(
+                    f"💡 {resultado['sugerencia']}"
+                )
 
             # Eliminamos resultados anteriores
             st.session_state.resultado = None
@@ -254,29 +286,45 @@ if st.session_state.resultado:
 
         st.metric(
             "🎯 Concepto principal",
-            resultado[
-                "concepto_principal"
-            ]
+            resultado["concepto_principal"],
+            help=(
+                "Es el concepto que representa el objetivo "
+                "principal del ejercicio."
+            )
         )
 
 
     with col2:
 
         st.metric(
-            "📚 Dominio",
-            resultado[
-                "dominio"
-            ]
+            "📚 Tema",
+            resultado["dominio"],
+            help=(
+                "Es el área general de programación a la que "
+                "pertenece el ejercicio."
+            )
         )
 
 
     with col3:
 
+        tipo_mostrar = resultado.get(
+            "tipo",
+            "normal"
+        )
+
+        if tipo_mostrar == "examen":
+            tipo_mostrar = "Examen"
+        else:
+            tipo_mostrar = "Práctica"
+
         st.metric(
-            "📊 Dificultad",
-            resultado[
-                "dificultad"
-            ]
+            "📝 Tipo",
+            tipo_mostrar,
+            help=(
+                "Indica si el ejercicio está pensado para "
+                "práctica o para examen."
+            )
         )
 
 
@@ -286,31 +334,14 @@ if st.session_state.resultado:
 
     if "relevancia" in resultado:
 
-        st.markdown(
-            """
-            <div title="
-            Indica cuántos conceptos del ejercicio
-            coinciden con los conceptos seleccionados
-            o relacionados mediante el grafo de
-            conocimiento.
-            "
-            style="
-                display: inline-block;
-                cursor: help;
-                margin-top: 10px;
-            ">
-
-            🔎 <b>Relevancia</b> ❔
-
-            </div>
-            """,
-
-            unsafe_allow_html=True
-        )
-
-        st.write(
-            f"{resultado['relevancia']} "
-            "conceptos coincidentes"
+        st.metric(
+            "🔎 Relevancia",
+            f"{resultado['relevancia']} conceptos",
+            help=(
+                "Indica cuántos conceptos del ejercicio "
+                "coinciden con los seleccionados o están "
+                "relacionados entre ellos."
+            )
         )
 
 
@@ -321,7 +352,8 @@ if st.session_state.resultado:
     if resultado.get("conceptos"):
 
         with st.expander(
-            "🔗 Conceptos relacionados"
+            "🔗 Conceptos relacionados",
+            expanded=False
         ):
 
             for concepto in resultado[
@@ -406,7 +438,7 @@ if st.session_state.resultado:
         Puedes generar una variante del ejercicio
         utilizando inteligencia artificial.
 
-        El sistema mantiene los conceptos y la dificultad
+        El sistema mantiene los conceptos
         del ejercicio original, pero adapta su contexto
         para proporcionar una situación diferente.
         """
@@ -488,7 +520,7 @@ if st.session_state.resultado:
 
         Posteriormente, el modelo de IA genera una variante
         contextualizada intentando mantener los conceptos
-        y la dificultad originales.
+        originales.
         """
     )
 
@@ -628,6 +660,7 @@ if st.session_state.variante:
         "✨ Variante contextualizada mediante IA"
     )
 
+
     # =====================================================
     # CONTEXTO
     # =====================================================
@@ -641,6 +674,7 @@ if st.session_state.variante:
         )
     )
 
+
     # =====================================================
     # ENUNCIADO GENERADO
     # =====================================================
@@ -650,6 +684,7 @@ if st.session_state.variante:
     st.write(
         variante["enunciado"]
     )
+
 
     # =====================================================
     # CÓDIGO INICIAL
@@ -665,6 +700,7 @@ if st.session_state.variante:
             variante["codigo_inicial"],
             language="python"
         )
+
 
     # =====================================================
     # SOLUCIÓN
@@ -683,6 +719,7 @@ if st.session_state.variante:
                 variante["solucion"],
                 language="python"
             )
+
 
     # =====================================================
     # EJERCICIO ORIGINAL
