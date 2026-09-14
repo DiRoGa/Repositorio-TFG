@@ -151,31 +151,6 @@ def filtrar_por_dominio(
 
 
 # =========================================================
-# 6. FILTRADO POR DIFICULTAD
-# =========================================================
-
-def filtrar_por_dificultad(
-        ejercicios,
-        dificultad):
-    """
-    Filtra los ejercicios según su dificultad.
-
-    Si no se especifica una dificultad, no se aplica
-    ningún filtro.
-    """
-
-    if not dificultad:
-        return ejercicios
-
-    return [
-        (ej, score)
-        for ej, score in ejercicios
-        if ej["difficulty"].lower()
-        == dificultad.lower()
-    ]
-
-
-# =========================================================
 # 7. FILTRADO POR TIPO
 # =========================================================
 
@@ -228,9 +203,6 @@ def formatear_ejercicio(
         "dominio":
             ej["domain"],
 
-        "dificultad":
-            ej["difficulty"],
-
         "tipo":
             ej.get("type", "normal"),
 
@@ -260,7 +232,6 @@ def formatear_ejercicio(
 def obtener_ejercicio(
         dominios,
         conceptos,
-        dificultad,
         quiere_solucion,
         dataset,
         tipo=None):
@@ -272,7 +243,6 @@ def obtener_ejercicio(
     1. Expansión semántica mediante el grafo.
     2. Búsqueda por relevancia.
     3. Filtrado por dominio.
-    4. Filtrado por dificultad.
     5. Filtrado opcional por tipo.
     6. Selección del ejercicio más relevante.
 
@@ -326,33 +296,11 @@ def obtener_ejercicio(
         }
 
     # -----------------------------------------------------
-    # 3. Filtrado por dificultad
-    # -----------------------------------------------------
-
-    resultados_dificultad = filtrar_por_dificultad(
-        resultados_dominio,
-        dificultad
-    )
-
-    if not resultados_dificultad:
-        return {
-            "error": (
-                f"No existen ejercicios de dificultad "
-                f"'{dificultad}' para los conceptos "
-                "seleccionados."
-            ),
-            "sugerencia": (
-                "Prueba con otra dificultad o amplía "
-                "los conceptos."
-            )
-        }
-
-    # -----------------------------------------------------
     # 4. Filtrado por tipo
     # -----------------------------------------------------
 
     resultados_tipo = filtrar_por_tipo(
-        resultados_dificultad,
+        resultados_dominio,
         tipo
     )
 
@@ -398,7 +346,6 @@ if __name__ == "__main__":
             "Recursividad",
             "Caso base"
         ],
-        dificultad="fácil",
         quiere_solucion=False,
         dataset=dataset
     )
