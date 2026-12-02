@@ -1,0 +1,16 @@
+flowchart LR
+    pipeline["pipeline"]
+    langchain_ollama["langchain-ollama"]
+    api["api"]
+    grafo["grafo"]
+    contextualizador["contextualizador"]
+    graph_extraction["graph_extraction"]
+    app["app"]
+    api --> contextualizador
+    api --> pipeline
+    api --> grafo
+    app --> grafo
+    contextualizador --> langchain_ollama
+    graph_extraction --> grafo
+    pipeline --> graph_extraction
+    langchain_ollama --> |211| pipeline
