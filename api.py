@@ -1,235 +1,79 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
-from pipeline import obtener_ejercicio_json
-from grafo import CONCEPTOS
-
-
-# =========================================================
-# CONFIGURACIÓN DE LA API
-# =========================================================
-
-app = FastAPI()
+from contextualizador import contextualizar_ejercicio_ia
 
 
-# =========================================================
-# MODELOS DE DATOS
-# =========================================================
-
-class ConsultaEjercicio(BaseModel):
-    """
-    Datos recibidos desde Streamlit para solicitar
-    un ejercicio.
-    """
-
-    dominios: list[str]
-
-    conceptos: list[str]
-
-    solucion: bool = False
-
-    # Tipo de ejercicio:
-    # - "normal"  -> ejercicios de práctica
-    # - "examen"  -> ejercicios de examen
-    # - None      -> cualquier tipo
-    tipo: str | None = None
+app = FastAPI(
+    title="API de contextualización de ejercicios",
+    description="Genera variantes contextualizadas mediante Ollama y Mistral.",
+    version="1.0.0",
+)
 
 
 class ConsultaContextualizacion(BaseModel):
-    """
-    Datos recibidos para generar una variante
-    contextualizada mediante IA.
-    """
-
     ejercicio: dict
-
-    contexto: str
-
+    contexto: str = Field(min_length=1, max_length=500)
     solucion: bool = False
 
 
-# =========================================================
-# BÚSQUEDA DE EJERCICIOS
-# =========================================================
-
-@app.post("/ejercicio")
-def ejercicio(data: ConsultaEjercicio):
-
-    print("\n===== NUEVA CONSULTA =====")
-
-    print(
-        "DOMINIOS:",
-        data.dominios
-    )
-
-    print(
-        "CONCEPTOS:",
-        data.conceptos
-    )
-
-    print(
-        "TIPO:",
-        data.tipo
-    )
-
-    print(
-        "SOLUCION:",
-        data.solucion
-    )
-
-
-    # -----------------------------------------------------
-    # Obtener ejercicio mediante el pipeline
-    # -----------------------------------------------------
-
-    resultado = obtener_ejercicio_json(
-        data.dominios,
-        data.conceptos,
-        data.solucion,
-        data.tipo
-    )
-
-
-    print("\n===== RESULTADO =====")
-
-    print(resultado)
-
-
-    return resultado
-
-
-# =========================================================
-# OBTENER DOMINIOS
-# =========================================================
-
-@app.get("/dominios")
-def obtener_dominios():
-
-    return list(
-        CONCEPTOS.keys()
-    )
-
-
-# =========================================================
-# OBTENER CONCEPTOS DE UN DOMINIO
-# =========================================================
-
-@app.get("/conceptos/{dominio}")
-def obtener_conceptos(
-        dominio: str):
-
-    return CONCEPTOS.get(
-        dominio,
-        []
-    )
-
-
-# =========================================================
-# CONTEXTUALIZACIÓN MEDIANTE IA
-# =========================================================
-
-@app.post("/ejercicio/contextualizar")
-def contextualizar_ejercicio(
-        data: ConsultaContextualizacion):
-
-    from contextualizador import contextualizar_ejercicio_ia as contextualizar
-
-    print("\n===== CONTEXTUALIZACIÓN =====")
-
-    print(
-        "EJERCICIO:",
-        data.ejercicio.get("id")
-    )
-
-    print(
-        "CONTEXTO:",
-        data.contexto
-    )
-
-    print(
-        "SOLUCION:",
-        data.solucion
-    )
-
-
-    # -----------------------------------------------------
-    # Generar variante mediante IA
-    # -----------------------------------------------------
-
-    variante = contextualizar(
-        data.ejercicio,
-        data.contexto,
-        data.solucion
-    )
-
-
-    # -----------------------------------------------------
-    # Comprobar errores
-    # -----------------------------------------------------
-
-    if "error" in variante:
-
-        return variante
-
-
-    # -----------------------------------------------------
-    # Mantener los datos originales del ejercicio
-    # -----------------------------------------------------
-
-    resultado = {
-
-        "id":
-            data.ejercicio["id"],
-
-        "concepto_principal":
-            data.ejercicio[
-                "concepto_principal"
-            ],
-
-        "dominio":
-            data.ejercicio[
-                "dominio"
-            ],
-
-        "tipo":
-            data.ejercicio.get(
-                "tipo",
-                "normal"
-            ),
-
-        "relevancia":
-            data.ejercicio.get(
-                "relevancia"
-            ),
-
-        "conceptos":
-            data.ejercicio[
-                "conceptos"
-            ],
-
-        "enunciado":
-            variante[
-                "enunciado"
-            ],
-
-        "codigo_inicial":
-            variante.get(
-                "codigo_inicial",
-                data.ejercicio.get(
-                    "codigo_inicial"
-                )
-            ),
-
-        "solucion":
-            variante.get(
-                "solucion"
-            )
-            if data.solucion
-            else None,
-
-        "contexto":
-            data.contexto
+@app.get("/")
+def estado():
+    return {
+        "estado": "ok",
+        "servicio": "API de contextualización",
     }
 
 
-    return resultado
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/ejercicio/contextualizar")
+def contextualizar_ejercicio(data: ConsultaContextualizacion):
+    try:
+        variante = contextualizar_ejercicio_ia(
+            data.ejercicio,
+            data.contexto,
+            data.solucion,
+        )
+
+        if not isinstance(variante, dict):
+            raise HTTPException(
+                status_code=500,
+                detail="El contextualizador ha devuelto un resultado inesperado.",
+            )
+
+        if "error" in variante:
+            raise HTTPException(status_code=502, detail=variante["error"])
+
+        ejercicio = data.ejercicio
+
+        return {
+            "id": ejercicio.get("id"),
+            "concepto_principal": ejercicio.get("concepto_principal"),
+            "dominio": ejercicio.get("dominio"),
+            "tipo": ejercicio.get("tipo", "normal"),
+            "relevancia": ejercicio.get("relevancia"),
+            "conceptos": ejercicio.get("conceptos", []),
+            "enunciado": variante.get("enunciado", ""),
+            "codigo_inicial": variante.get(
+                "codigo_inicial",
+                ejercicio.get("codigo_inicial"),
+            ),
+            "solucion": (
+                variante.get("solucion")
+                if data.solucion
+                else None
+            ),
+            "contexto": data.contexto,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error durante la contextualización: {exc}",
+        ) from exc

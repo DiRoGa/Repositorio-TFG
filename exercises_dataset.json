@@ -2152,8 +2152,7 @@
         ],
         "statement": "Completa el siguiente subprograma para que determine si un número está dentro de sus límites naturales, los cuales se pasan como argumentos.",
         "starter_code": "def dentroLimites(x, l, h):\n    \"\"\"float, float, float -> bool\n    OBJ: Devuelve verdadero si l<=x<=h, falso en caso contrario\n    PRE: l<h\n    \"\"\"\n    return ...",
-        "solution": "return l <= x <= h",
-        "source": "Clase pre-PECT1.md"
+        "solution": "return l <= x <= h"
     },
     "E143": {
         "id": "E143",
@@ -2169,8 +2168,7 @@
         ],
         "statement": "Reescribe en Python, sin emplear la instrucción break, el siguiente código en QuickBasic que utiliza una iteración de tipo «repetir»:\n\nINPUT \"Introduce un valor para i: \"; i$\nDO\n    print i\n    i = i - 1\nLOOP UNTIL i < 7",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E144": {
         "id": "E144",
@@ -2186,8 +2184,7 @@
         ],
         "statement": "Explica exactamente qué hace el siguiente programa de prueba, que utiliza una función S.",
         "starter_code": "n_test = 1\nserie_test = S(1)\nwhile abs(serie_test) >= 1e-25:\n    n_test += 1\nserie_test = S(n_test)\nprint('Tilauskauden ', n_test, ' sarjan arvo on: ',\n      serie_test)",
-        "solution": "Calcula el primer valor de n para el cual la suma S de n veces el término n, en valor absoluto, es menor que 10^-25 y muestra por pantalla n junto con el valor de la serie.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Calcula el primer valor de n para el cual la suma S de n veces el término n, en valor absoluto, es menor que 10^-25 y muestra por pantalla n junto con el valor de la serie."
     },
     "E145": {
         "id": "E145",
@@ -2202,8 +2199,7 @@
         ],
         "statement": "Si tinawiren es el nombre de un procedimiento que recibe dos parámetros, ¿cuál de las siguientes es la forma más correcta y habitual de invocarlo?\n\nOpciones:\na) tinawiren(x, y)\nb) x, y = tinawiren()\nc) x, y = tinawiren(a)\nd) x, y = tinawiren(x, y)",
         "starter_code": null,
-        "solution": "a) tinawiren(x,y)",
-        "source": "Clase pre-PECT1.md"
+        "solution": "a) tinawiren(x,y)"
     },
     "E146": {
         "id": "E146",
@@ -2218,8 +2214,7 @@
         ],
         "statement": "En el siguiente código, selecciona la afirmación correcta sobre la diferencia entre return y print:\n\nCódigo:\n\ndef f1(a):\n    return int(a) * 2\n\ndef f2(a):\n    print(int(a) * 2)\n\nOpciones:\na) El formato de f2() es incorrecto ya que no incluye cláusula return\nb) return y print son equivalentes\nc) Una invocación a f1 puede emplearse en otra expresión numérica mayor y una invocación a f2 no puede\nd) print(f1(4)) y print(f2(4)) tienen exactamente el mismo comportamiento",
         "starter_code": null,
-        "solution": "c)",
-        "source": "Clase pre-PECT1.md"
+        "solution": "c)"
     },
     "E147": {
         "id": "E147",
@@ -2235,8 +2230,7 @@
         ],
         "statement": "¿Qué resultado se obtiene al evaluar las siguientes expresiones en Python?\n\n a) 6 + 3 * 6 + 6 / 6\n b) False == False and not True != False\n c) p and not p or True\n d) \"angel\" < \"devil\" and True or 17 < 5",
         "starter_code": null,
-        "solution": "a) 25\nb) False\nc) True\nd) True",
-        "source": "Clase pre-PECT1.md"
+        "solution": "a) 25\nb) False\nc) True\nd) True"
     },
     "E148": {
         "id": "E148",
@@ -2252,8 +2246,7 @@
         ],
         "statement": "Programa en Python la función discontinua f(x) definida por: f(x)=x²−3x si x<1; f(x)=10 si x=1; f(x)=4x+2 si x>1.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E149": {
         "id": "E149",
@@ -2269,8 +2262,7 @@
         ],
         "statement": "Escribe un subprograma en Python que determine si dos valores enteros dados son iguales o si su suma o diferencia es 5.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E150": {
         "id": "E150",
@@ -2285,8 +2277,7 @@
         ],
         "statement": "Escribe un subprograma en Python que recibe una lista con el estado (ocupado/libre) de un aparcamiento y calcula cuántas plazas libres hay.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E151": {
         "id": "E151",
@@ -2302,8 +2293,7 @@
         ],
         "statement": "Escribe un subprograma que reciba una lista con el estado de un aparcamiento y retorne el número (posición en la lista) de la primera plaza libre.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E152": {
         "id": "E152",
@@ -2318,8 +2308,7 @@
         ],
         "statement": "Escribe un subprograma que, a partir de una lista que contiene 10s o elementos booleanos, produzca un dibujo en pantalla: cada True se representa por un asterisco, cada False por un # y el 10 significa salto de línea.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E153": {
         "id": "E153",
@@ -2334,8 +2323,7 @@
         ],
         "statement": "Escribe una función que, a partir de una lista y un valor entero, calcule cuántas veces aparece dicho valor en la lista.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E154": {
         "id": "E154",
@@ -2351,8 +2339,7 @@
         ],
         "statement": "Una matriz cuadrada de números naturales puede escribirse en una lista con un indicador de fila. El -1 marca el cambio a una nueva fila. Escribe una función que, a partir de una matriz representada de este modo, calcule en qué fila está el número positivo más pequeño.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E155": {
         "id": "E155",
@@ -2368,8 +2355,7 @@
         ],
         "statement": "Escribe un procedimiento que, a partir de una lista numérica, muestre por pantalla la desviación de cada elemento con respecto de la media.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E156": {
         "id": "E156",
@@ -2385,8 +2371,7 @@
         ],
         "statement": "Escribe un subprograma en Python que permita calcular la cantidad de ceros finales que tiene un cierto número. Por ejemplo: 500 tiene 2 ceros al final, 2030 tiene uno y 38 no tiene ninguno.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E157": {
         "id": "E157",
@@ -2402,8 +2387,7 @@
         ],
         "statement": "Un número se dice «trino» si existe una diferencia de 3 unidades entre las cifras contiguas que lo componen. Escribe una función que determine cuándo un número es «trino».",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E158": {
         "id": "E158",
@@ -2419,8 +2403,7 @@
         ],
         "statement": "Se llama número «cute» a todo aquel número impar que tiene al menos un dígito par y es múltiplo de 7. Programa una función que determine si un número es cute o no, apoyándote en funciones que comprueben si es múltiplo de 7, si es par y si tiene algún dígito par.",
         "starter_code": null,
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E159": {
         "id": "E159",
@@ -2436,8 +2419,7 @@
         ],
         "statement": "Dado el código que permite sumar todos los valores «a» de una lista de diccionarios V con campos «a» y «b», siempre que b sea verdadero, indica las instrucciones adecuadas para rellenar los huecos.",
         "starter_code": "def suma(V):\n    aux = 0\n    for elem in V:\n        if ...:\n            aux = aux + ...\n    return aux",
-        "solution": "aux = 0\nfor elem in V:\n    if elem['b']:\n        aux = aux + elem['a']",
-        "source": "Clase pre-PECT1.md"
+        "solution": "aux = 0\nfor elem in V:\n    if elem['b']:\n        aux = aux + elem['a']"
     },
     "E160": {
         "id": "E160",
@@ -2453,8 +2435,7 @@
         ],
         "statement": "Indica la salida por pantalla del siguiente código.",
         "starter_code": "stuff=()\nwords = 'The quick brown fox jumps over the lazy dog'.split()\nfor w in words:\n    stuff.append([w.upper(), w.lower(), len(w)])\nfor elem in stuff:\n    print(stuff.index(elem)*2)",
-        "solution": "Se produce un AttributeError porque una tupla no tiene el método append.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Se produce un AttributeError porque una tupla no tiene el método append."
     },
     "E161": {
         "id": "E161",
@@ -2470,8 +2451,7 @@
         ],
         "statement": "Indica la salida por pantalla del siguiente código.",
         "starter_code": "stuff=[]\nwords = 'The quick brown fox jumps over the lazy dog'.split()\nfor w in words:\n    stuff.append([w.upper(), w.lower(), len(w)])\nshow = True\nfor i in stuff:\n    if stuff.index(i) % 2 != 0:\n        if show:\n            print(i[0])\n        else:\n            print(i[1])\n        show = not show",
-        "solution": "QUICK\nfox\nOVER\nlazy",
-        "source": "Clase pre-PECT1.md"
+        "solution": "QUICK\nfox\nOVER\nlazy"
     },
     "E162": {
         "id": "E162",
@@ -2487,8 +2467,7 @@
         ],
         "statement": "¿Qué hace el siguiente código?",
         "starter_code": "def recursion(m):\n    m = int(m)\n    if m < 0:\n        return recursion(m*-1)\n    elif m <= 1:\n        return m\n    else:\n        return m + recursion(m-1)",
-        "solution": "Suma recursivamente los números entre 1 y m, utilizando el valor absoluto de m.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Suma recursivamente los números entre 1 y m, utilizando el valor absoluto de m."
     },
     "E163": {
         "id": "E163",
@@ -2503,8 +2482,7 @@
         ],
         "statement": "¿Qué hace el siguiente código?",
         "starter_code": "X = [[1,2], [3,4]]\nY = [[0,0], [0,0]]\nfor i in range(len(X)):\n    for j in range(len(X[0])):\n        Y[j][i] = X[i][j]",
-        "solution": "Calcula Y como la traspuesta de la matriz X.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Calcula Y como la traspuesta de la matriz X."
     },
     "E164": {
         "id": "E164",
@@ -2520,8 +2498,7 @@
         ],
         "statement": "El código siguiente pretende eliminar todos los signos de puntuación de una cadena. Indica el conjunto de instrucciones más adecuado para rellenar los huecos.",
         "starter_code": "punctuations = \"!()-[]{};:'\\\",<>./?@#$%^&*_~\"\nmy_str = \"Sometimes, we may wish to break a sentence into a list of words.\"\nno_punct = \"\"\nfor char in my_str:\n    if ...:\n        no_punct += char\nprint(no_punct)",
-        "solution": "no_punct = ''\nfor char in my_str:\n    if char not in punctuations:\n        no_punct = no_punct + char",
-        "source": "Clase pre-PECT1.md"
+        "solution": "no_punct = ''\nfor char in my_str:\n    if char not in punctuations:\n        no_punct = no_punct + char"
     },
     "E165": {
         "id": "E165",
@@ -2537,8 +2514,7 @@
         ],
         "statement": "Qué salida daría el siguiente código.",
         "starter_code": "def recursivo(x,y):\n    if (y == 0 or y == x):\n        valor = 1\n    else:\n        print('x=', x, 'y=', y)\n        valor = recursivo(x-1, y-1) + recursivo(x-1, y)\n    return valor\n\nprint(recursivo(5,3))",
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E166": {
         "id": "E166",
@@ -2554,8 +2530,7 @@
         ],
         "statement": "¿Qué hace el siguiente código?",
         "starter_code": "def b(n):\n    if n > 1:\n        b(n//2)\n    print(n % 2, end='')",
-        "solution": "Muestra por pantalla el equivalente en binario al número n.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Muestra por pantalla el equivalente en binario al número n."
     },
     "E167": {
         "id": "E167",
@@ -2572,8 +2547,7 @@
         ],
         "statement": "¿Qué salida mostraría por pantalla el siguiente código?",
         "starter_code": "def b(n):\n    if n > 1:\n        b(n//2)\n    print(n % 2, end='')\n\nprint(b(4))",
-        "solution": "100None",
-        "source": "Clase pre-PECT1.md"
+        "solution": "100None"
     },
     "E168": {
         "id": "E168",
@@ -2589,8 +2563,7 @@
         ],
         "statement": "¿Qué salida mostraría por pantalla el siguiente código? El programa recorre un intervalo y comprueba una propiedad basada en los cubos de sus dígitos.",
         "starter_code": "a = int(input(\"Enter lower range: \"))\nb = int(input(\"Enter upper range: \"))\n\nfor num in range(a, b + 1):\n    sum = 0\n    temp = num\n    while temp > 0:\n        digit = temp % 10\n        sum += digit ** 3\n        temp //= 10\n    if num == sum:\n        print(num)",
-        "solution": "Muestra los números del intervalo que cumplen que la suma de los cubos de sus dígitos es igual al propio número; son números de Armstrong.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Muestra los números del intervalo que cumplen que la suma de los cubos de sus dígitos es igual al propio número; son números de Armstrong."
     },
     "E169": {
         "id": "E169",
@@ -2606,8 +2579,7 @@
         ],
         "statement": "¿Qué salida mostraría por pantalla el siguiente código?",
         "starter_code": "K = 5\nfor i in range(1,K):\n    for j in range(K-i,2*i,1):\n        print(i,j,end='-')\n    print()",
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E170": {
         "id": "E170",
@@ -2622,8 +2594,7 @@
         ],
         "statement": "Si CAD es la cadena de caracteres «En un lugar de la Mancha» y se ejecuta CAD[6:10] = \"sitio\", ¿qué sucede?",
         "starter_code": "CAD = \"En un lugar de la Mancha\"\nCAD[6:10] = \"sitio\"",
-        "solution": "Se produce un error, ya que las cadenas de caracteres de Python son inmutables.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Se produce un error, ya que las cadenas de caracteres de Python son inmutables."
     },
     "E171": {
         "id": "E171",
@@ -2639,8 +2610,7 @@
         ],
         "statement": "Determina la longitud de los elementos comunes al inicio de dos secuencias.",
         "starter_code": "def oxendine(lista1, lista2):\n    pass",
-        "solution": null,
-        "source": "Clase pre-PECT1.md"
+        "solution": null
     },
     "E172": {
         "id": "E172",
@@ -2657,8 +2627,7 @@
         ],
         "statement": "Indica si las siguientes afirmaciones son falsas o verdaderas a partir de la instrucción «for element in a»: a) si a es una lista, element recorre las posiciones; b) si a es un diccionario, element toma las parejas clave-valor; c) si a es un archivo de texto, element toma cada palabra; d) si a es un string que almacena una frase, element toma cada palabra; e) si a es un conjunto, element toma elementos sin un orden determinado.",
         "starter_code": null,
-        "solution": "a) Falsa; b) Falsa; c) Falsa; d) Falsa; e) Verdadera.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "a) Falsa; b) Falsa; c) Falsa; d) Falsa; e) Verdadera."
     },
     "E173": {
         "id": "E173",
@@ -2672,8 +2641,7 @@
         ],
         "statement": "A partir de la secuencia inicial [25, 80, 7, 45, 82, -1, 12, 0], que debe ordenarse de forma ascendente, se obtiene [7, 25, 80, 45, 82, -1, 12, 0]. ¿Qué método de ordenación se podría haber aplicado? Justifica la respuesta.",
         "starter_code": null,
-        "solution": "Inserción directa; la secuencia corresponde al estado tras insertar los elementos iniciales en la sublista ordenada.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Inserción directa; la secuencia corresponde al estado tras insertar los elementos iniciales en la sublista ordenada."
     },
     "E174": {
         "id": "E174",
@@ -2687,8 +2655,7 @@
         ],
         "statement": "A partir de la secuencia inicial [-25, 80, 7, 45, 82, -1, 12, 0], que debe ordenarse de forma descendente, se obtiene [82, 80, 7, 45, -25, -1, 12, 0]. ¿Qué método de ordenación se podría haber aplicado? Justifica la respuesta.",
         "starter_code": null,
-        "solution": "Selección; el estado mostrado puede corresponder a una o dos iteraciones del método.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "Selección; el estado mostrado puede corresponder a una o dos iteraciones del método."
     },
     "E175": {
         "id": "E175",
@@ -2703,8 +2670,7 @@
         ],
         "statement": "Se dispone de una lista de registros con apellidos, nombre y fecha de nacimiento. La lista está ordenada por apellidos y, a igualdad de apellidos, por nombre. ¿Cómo buscarías un registro por fecha tratando de optimizar al máximo el tiempo de búsqueda?\n\nOpciones:\na) Búsqueda binaria iterativa\nb) Búsqueda binaria recursiva\nc) Cualquier búsqueda binaria\nd) Búsqueda lineal",
         "starter_code": null,
-        "solution": "d) Búsqueda lineal, porque la lista no está ordenada por el campo fecha.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "d) Búsqueda lineal, porque la lista no está ordenada por el campo fecha."
     },
     "E176": {
         "id": "E176",
@@ -2719,8 +2685,7 @@
         ],
         "statement": "Completa el siguiente método recursivo para representar una espiral utilizando la tortuga de Python.",
         "starter_code": "import turtle\nmi_tortuga = turtle.Turtle()\nmi_ventana = turtle.Screen()\n\ndef dibujar_espiral(mi_tortuga, longitud_linea):\n    if ...:  # caso general\n        mi_tortuga.forward(longitud_linea)\n        mi_tortuga.right(90)\n        dibujar_espiral(...)\n    else:  # caso base\n        ...",
-        "solution": "El documento indica como solución: usar como condición longitud_línea > 0, decrementar la longitud en cada llamada recursiva y dibujar la longitud restante en el caso base.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "El documento indica como solución: usar como condición longitud_línea > 0, decrementar la longitud en cada llamada recursiva y dibujar la longitud restante en el caso base."
     },
     "E177": {
         "id": "E177",
@@ -2738,7 +2703,6 @@
         ],
         "statement": "Completa este subprograma recursivo para que encuentre el prefijo común a una lista de palabras. Ejemplo: el prefijo común de «juan», «juez» y «jugo» es «ju».",
         "starter_code": "def prefijo_comun(lista_palabras):\n    \"\"\" list -> str\n    OBJ: retorna el prefijo común de una lista de palabras\n    PRE: todas las palabras deben tener igual longitud\n    \"\"\"\n    if len(lista_palabras) <= 1:\n        return ''\n    else:\n        comun = True\n        new_lista = []\n        letra = lista_palabras[0][0]\n        for palabra in lista_palabras[1:]:\n            new_lista.append(palabra[1:])\n            if palabra[0] != letra:\n                comun = False\n        if comun:\n            return letra + prefijo_comun(new_lista)\n        else:\n            return ''",
-        "solution": "La solución del documento construye una nueva lista con palabra[1:], comprueba que todas las palabras comparten la primera letra y, si es así, concatena esa letra con una llamada recursiva; en caso contrario retorna ''.",
-        "source": "Clase pre-PECT1.md"
+        "solution": "La solución del documento construye una nueva lista con palabra[1:], comprueba que todas las palabras comparten la primera letra y, si es así, concatena esa letra con una llamada recursiva; en caso contrario retorna ''."
     }
 }
