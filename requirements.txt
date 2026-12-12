@@ -1,12 +1,3 @@
-fastapi
-uvicorn
 streamlit
 requests
-
-langchain
-langchain-core
-langchain-ollama
-
 networkx
-
-pydantic

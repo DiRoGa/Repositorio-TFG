@@ -1,289 +1,130 @@
-# =========================================================
-# 1. IMPORTS
-# =========================================================
-
 import json
+from pathlib import Path
 
-from grafo import (
-    construir_grafo,
-    casos_especiales,
-    combinaciones_naturales,
-    CONCEPTOS
-)
+from grafo import construir_grafo, casos_especiales, combinaciones_naturales, CONCEPTOS
 
 
-# =========================================================
-# 2. CARGA DEL DATASET
-# =========================================================
-
-def cargar_dataset(path="exercises_dataset.json"):
-    """
-    Carga el dataset desde un archivo JSON.
-
-    El dataset original está indexado por ID,
-    por lo que se transforma en una lista para
-    facilitar las búsquedas.
-    """
-
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    return list(data.values())
+DATASET_PATH = Path(__file__).resolve().parent / "exercises_dataset.json"
 
 
-# =========================================================
-# 3. GRAFO Y EXPANSIÓN SEMÁNTICA
-# =========================================================
+def cargar_dataset(path=None):
+    """Carga el dataset JSON de ejercicios."""
+    ruta = Path(path) if path else DATASET_PATH
+    with ruta.open("r", encoding="utf-8") as archivo:
+        return json.load(archivo)
+
 
 def expandir_concepto(concepto):
-    """
-    Expande un concepto utilizando el grafo.
+    """Amplía un concepto con casos especiales, combinaciones y prerequisitos."""
+    expandidos = {concepto}
+    expandidos.update(casos_especiales(concepto))
+    expandidos.update(combinaciones_naturales(concepto))
 
-    Se añaden:
-    - Casos especiales
-    - Combinaciones naturales
-    - Prerrequisitos
+    grafo_prerrequisitos = construir_grafo(["REQUIERE_PREVIO"])
+    if concepto in grafo_prerrequisitos:
+        expandidos.update(grafo_prerrequisitos.successors(concepto))
 
-    Esto permite encontrar ejercicios relacionados
-    aunque no coincidan exactamente con el concepto
-    seleccionado por el usuario.
-    """
-
-    relacionados = set([concepto])
-
-    # Casos especiales
-    relacionados.update(
-        casos_especiales(concepto)
-    )
-
-    # Conceptos relacionados frecuentemente
-    relacionados.update(
-        combinaciones_naturales(concepto)
-    )
-
-    # Prerrequisitos
-    G_req = construir_grafo(
-        ["REQUIERE_PREVIO"]
-    )
-
-    if concepto in G_req:
-        relacionados.update(
-            G_req.successors(concepto)
-        )
-
-    return list(relacionados)
+    return expandidos
 
 
-# =========================================================
-# 4. BÚSQUEDA DE EJERCICIOS
-# =========================================================
-
-def buscar_ejercicios(
-        conceptos_usuario,
-        dataset):
-    """
-    Busca ejercicios relevantes dentro del dataset.
-
-    Cada ejercicio recibe una puntuación
-    en función del número de conceptos
-    coincidentes con el conjunto expandido.
-    """
-
-    conceptos_relacionados = set()
-
+def buscar_ejercicios(conceptos_usuario, dataset):
+    """Asigna una relevancia según la coincidencia de conceptos."""
+    conceptos_expandidos = set()
     for concepto in conceptos_usuario:
-        conceptos_relacionados.update(
-            expandir_concepto(concepto)
-        )
+        conceptos_expandidos.update(expandir_concepto(concepto))
 
     resultados = []
+    ejercicios = dataset.values() if isinstance(dataset, dict) else dataset
 
-    for ej in dataset:
+    for ejercicio in ejercicios:
+        conceptos_ejercicio = set(ejercicio.get("concepts", []))
+        coincidencias = conceptos_ejercicio.intersection(conceptos_expandidos)
 
-        score = sum(
-            1
-            for c in ej["concepts"]
-            if c in conceptos_relacionados
-        )
+        if coincidencias:
+            resultados.append((ejercicio, len(coincidencias)))
 
-        if score > 0:
-            resultados.append(
-                (ej, score)
-            )
-
-    resultados.sort(
-        key=lambda x: x[1],
-        reverse=True
-    )
-
+    resultados.sort(key=lambda elemento: elemento[1], reverse=True)
     return resultados
 
 
-# =========================================================
-# 5. FILTRADO POR DOMINIO
-# =========================================================
-
-def filtrar_por_dominio(
-        ejercicios,
-        dominios):
-
+def filtrar_por_dominio(ejercicios, dominios):
     if not dominios:
         return ejercicios
 
+    dominios = set(dominios)
     return [
-        (ej, score)
-        for ej, score in ejercicios
-        if ej["domain"] in dominios
+        (ejercicio, relevancia)
+        for ejercicio, relevancia in ejercicios
+        if ejercicio.get("domain") in dominios
     ]
 
 
-# =========================================================
-# 6. FILTRADO POR DIFICULTAD
-# =========================================================
-
-def filtrar_por_dificultad(
-        ejercicios,
-        dificultad):
-
-    if not dificultad:
+def filtrar_por_tipo(ejercicios, tipo=None):
+    if tipo is None:
         return ejercicios
 
     return [
-        (ej, score)
-        for ej, score in ejercicios
-        if ej["difficulty"].lower()
-        == dificultad.lower()
+        (ejercicio, relevancia)
+        for ejercicio, relevancia in ejercicios
+        if ejercicio.get("type", "normal") == tipo
     ]
 
 
-# =========================================================
-# 7. FORMATEO DE SALIDA
-# =========================================================
-
-def formatear_ejercicio(
-        ej,
-        incluir_solucion=False,
-        score=None):
-    """
-    Devuelve un diccionario estructurado
-    para la API y Streamlit.
-    """
-
+def formatear_ejercicio(ejercicio, relevancia, incluir_solucion=False):
     return {
-        "id": ej["id"],
-        "concepto_principal":
-            ej["primary_concept"],
-        "dominio":
-            ej["domain"],
-        "dificultad":
-            ej["difficulty"],
-        "relevancia":
-            score,
-        "conceptos":
-            ej["concepts"],
-        "enunciado":
-            ej["statement"],
-        "codigo_inicial":
-            ej["starter_code"],
-        "solucion":
-            ej["solution"]
-            if incluir_solucion
-            else None
+        "id": ejercicio["id"],
+        "concepto_principal": ejercicio["primary_concept"],
+        "dominio": ejercicio["domain"],
+        "tipo": ejercicio.get("type", "normal"),
+        "relevancia": relevancia,
+        "conceptos": ejercicio.get("concepts", []),
+        "enunciado": ejercicio["statement"],
+        "codigo_inicial": ejercicio.get("starter_code"),
+        "solucion": ejercicio.get("solution") if incluir_solucion else None,
     }
 
 
-# =========================================================
-# 8. PIPELINE PRINCIPAL
-# =========================================================
-
 def obtener_ejercicio(
-        dominios,
-        conceptos,
-        dificultad,
-        quiere_solucion,
-        dataset):
-    """
-    Función principal del sistema.
-
-    Flujo:
-    1. Expansión semántica mediante el grafo.
-    2. Búsqueda por relevancia.
-    3. Filtrado por dominio.
-    4. Filtrado por dificultad.
-    5. Selección del mejor ejercicio.
-    """
-
+    dominios,
+    conceptos,
+    quiere_solucion,
+    dataset,
+    tipo=None,
+):
     if not conceptos:
         return {
-            "error":
-                "Debe seleccionarse al menos un concepto."
+            "error": "Debes seleccionar al menos un concepto.",
+            "sugerencia": "Selecciona uno o varios conceptos para buscar ejercicios.",
         }
 
-    resultados = buscar_ejercicios(
-        conceptos,
-        dataset
-    )
+    conceptos_validos = {
+        concepto
+        for lista in CONCEPTOS.values()
+        for concepto in lista
+    }
+    conceptos_desconocidos = [
+        concepto for concepto in conceptos
+        if concepto not in conceptos_validos
+    ]
+    if conceptos_desconocidos:
+        return {
+            "error": "Se han recibido conceptos que no existen en el grafo.",
+            "sugerencia": ", ".join(conceptos_desconocidos),
+        }
 
-    print("\n===== RESULTADOS TRAS BÚSQUEDA =====")
-    print(f"Total encontrados: {len(resultados)}")
-
-    for ej, score in resultados:
-        print(
-            ej["id"],
-            ej["primary_concept"],
-            score
-        )
-
-    resultados = filtrar_por_dominio(
-        resultados,
-        dominios
-    )
-
-    resultados = filtrar_por_dificultad(
-        resultados,
-        dificultad
-    )
+    resultados = buscar_ejercicios(conceptos, dataset)
+    resultados = filtrar_por_dominio(resultados, dominios)
+    resultados = filtrar_por_tipo(resultados, tipo)
 
     if not resultados:
         return {
-            "error":
-                "No existen ejercicios con esos criterios."
+            "error": "No se han encontrado ejercicios que coincidan con la selección.",
+            "sugerencia": "Prueba con otros conceptos, temas o tipo de ejercicio.",
         }
 
-    ejercicio, score = resultados[0]
-
+    ejercicio, relevancia = resultados[0]
     return formatear_ejercicio(
         ejercicio,
+        relevancia,
         incluir_solucion=quiere_solucion,
-        score=score
-    )
-
-
-# =========================================================
-# 9. MAIN PARA PRUEBAS LOCALES
-# =========================================================
-
-if __name__ == "__main__":
-
-    dataset = cargar_dataset()
-
-    resultado = obtener_ejercicio(
-        dominios=[
-            "Recursividad y algoritmos"
-        ],
-        conceptos=[
-            "Recursividad",
-            "Caso base"
-        ],
-        dificultad="fácil",
-        quiere_solucion=False,
-        dataset=dataset
-    )
-
-    print(
-        json.dumps(
-            resultado,
-            indent=4,
-            ensure_ascii=False
-        )
     )
